@@ -1,0 +1,42 @@
+environment: local_wsl
+
+local_wsl:
+  raw_data_dir: "data/raw"
+  warehouse_dir: "spark-warehouse"
+  database: "discom_project"
+
+databricks:
+  raw_data_dir: "/Volumes/workspace/discom_project/big_data_project"
+  catalog: "workspace"
+  schema: "discom_project"
+
+tables:
+  dimensions:
+    - name: state_region
+      source_file: State_Region.csv
+      primary_key: state_id
+    - name: discom
+      source_file: DISCOM.xlsx
+      primary_key: discom_id
+    - name: consumer_category
+      source_file: Consumer_Category.csv
+      primary_key: category_id
+  facts:
+    - name: installed_capacity
+      source_file: Installed_Capacity.csv
+    - name: discom_financials
+      source_file: DISCOM_Financials.xlsx
+    - name: tariff_orders
+      source_file: Tariff_Orders.xlsx
+    - name: reform_score
+      source_file: Reform_Score.csv
+    - name: tod_structure
+      source_file: TOD_STRUCTURE_dataset.csv
+    - name: electricity_consumption
+      source_file: Electricity_Consumption.xlsx
+    - name: electricity_generation
+      source_file: Electricity_Generation.csv
+    - name: discom_billing_collections
+      source_file: DISCOM_Billing_Collections.csv
+    - name: grid_peak_demand_events
+      source_file: Huge_Grid_Peak_Demand_Events.csv

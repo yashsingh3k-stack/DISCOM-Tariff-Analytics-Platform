@@ -1,0 +1,19 @@
+# Raw datasets & local Spark storage
+data/raw/*
+!data/raw/.gitkeep
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Python & testing caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local environment & IDE settings
+.env
+.vscode/
+.idea/
+*.log
