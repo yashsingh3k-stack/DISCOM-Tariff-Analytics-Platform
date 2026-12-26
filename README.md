@@ -59,5 +59,5 @@ pytest -v
 - [x] **Bronze Layer (13/13):** 9,734 rows in Delta Lake (`spark-warehouse/discom_project.db/`)
 - [x] **Silver Layer (13/13):** Star Schema, DQ flags, PK/FK checks (`6` Silver tests + `1` helper test passing)
 - [x] **Gold Layer (6/6):** Reconciled marts, 5,224 rows (`6` Gold tests passing)
-- [ ] **Airflow 3.3.2 Orchestration:** `discom_medallion_dag.py` validation (in progress)
-- [ ] **Interactive Dashboards:** Plotly KPI dashboard on Gold marts (pending)
+- [x] **Airflow 3.3.2 Orchestration:** `discom_medallion_dag.py` validated (`@weekly`, `.venv` Python 3.11.11, `pytest` gate)
+- [x] **Interactive Dashboards:** `dashboards/plotly_kpi_dashboard.py` -> `dashboards/discom_kpi_dashboard.html` (7 charts across 6 Gold marts)
