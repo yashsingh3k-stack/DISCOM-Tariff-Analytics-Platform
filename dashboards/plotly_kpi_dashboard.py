@@ -33,23 +33,37 @@ STRESS_COLORS = {
 
 
 def plot_abr_acos_gap(pdf: pd.DataFrame) -> go.Figure:
-    """Horizontal diverging bar chart of ABR - ACoS gap (Rs/kWh)."""
-    ordered = pdf.sort_values("abr_acos_gap")
+    ordered = pdf.sort_values("abr_acos_gap").copy()
     label_col = "discom_label" if "discom_label" in ordered.columns else "discom_name"
-    height = max(460, min(1250, 22 * len(ordered) + 120))
+    ordered["recovery_status"] = ordered["abr_acos_gap"].apply(
+        lambda v: "Cost-Reflective (>= 0)" if v >= 0 else "Under-Recovering (< 0)"
+    )
+    height = max(480, min(1450, 23 * len(ordered) + 140))
     fig = px.bar(
         ordered,
         x="abr_acos_gap",
         y=label_col,
-        color="abr_acos_gap",
-        color_continuous_scale="RdYlGn",
-        color_continuous_midpoint=0.0,
+        color="recovery_status",
+        color_discrete_map={
+            "Cost-Reflective (>= 0)": "#16a34a",
+            "Under-Recovering (< 0)": "#f97316",
+        },
+        text=ordered["abr_acos_gap"].map(lambda v: f"{v:+.2f}"),
         hover_data=[c for c in ("state_name", "abr_per_unit", "acos_per_unit", "cost_recovery_ratio_pct") if c in ordered.columns],
         title="DISCOM Tariff Cost-Recovery Gap (ABR - ACoS in Rs/kWh)",
-        labels={"abr_acos_gap": "ABR - ACoS (Rs/kWh)", label_col: "DISCOM"},
+        labels={"abr_acos_gap": "ABR - ACoS (Rs/kWh)", label_col: "", "recovery_status": "Status"},
     )
+    fig.update_traces(textposition="outside", cliponaxis=False)
     fig.add_vline(x=0.0, line_dash="dash", line_color="#111827", line_width=1.5)
-    fig.update_layout(template="plotly_white", height=height, margin=dict(l=220, r=30, t=55, b=45))
+    x_min = float(ordered["abr_acos_gap"].min())
+    x_max = float(ordered["abr_acos_gap"].max())
+    fig.update_xaxes(side="top", range=[min(x_min * 1.16, -0.1), max(x_max + 0.16, 0.2)])
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        legend=dict(orientation="h", yanchor="bottom", y=1.04, xanchor="right", x=1),
+        margin=dict(l=230, r=45, t=120, b=40),
+    )
     return fig
 
 
@@ -83,7 +97,7 @@ def plot_executive_trends(exec_pdf: pd.DataFrame) -> go.Figure:
         margin=dict(l=55, r=55, t=75, b=45),
     )
     fig.update_yaxes(title_text="Tariff / Cost (Rs/kWh)", secondary_y=False)
-    fig.update_yaxes(title_text="RE Share incl. Hydro (%)", secondary_y=True, range=[0, 100])
+    fig.update_yaxes(title_text="RE Share incl. Hydro (%)", secondary_y=True, range=[0, 100], tickmode="linear", tick0=0, dtick=25, showgrid=False)
     return fig
 
 
@@ -162,7 +176,7 @@ def plot_tod_trends(exec_pdf: pd.DataFrame) -> go.Figure:
         margin=dict(l=55, r=55, t=75, b=45),
     )
     fig.update_yaxes(title_text="DISCOMs with ToD (%)", secondary_y=False, range=[0, 100])
-    fig.update_yaxes(title_text="Effective ToD Score (0-100)", secondary_y=True, range=[0, 100])
+    fig.update_yaxes(title_text="Effective ToD Score (0-100)", secondary_y=True, range=[0, 100], tickmode="linear", tick0=0, dtick=25, showgrid=False)
     return fig
 
 
