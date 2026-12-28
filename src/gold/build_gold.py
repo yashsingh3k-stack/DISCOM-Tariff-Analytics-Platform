@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 from pyspark.sql import Window, functions as F
-from src.utils.spark_session import get_spark_session, load_config
+from src.utils.spark_session import get_spark_session, load_config, stop_spark_session
 
 EXPECTED_TOD_BY_FY = {"FY17": 18, "FY18": 16, "FY19": 16, "FY20": 15, "FY21": 21, "FY22": 26, "FY23": 41, "FY24": 31}
 
@@ -296,7 +296,7 @@ def main():
         try:
             spark.catalog.clearCache()
         finally:
-            spark.stop()
+            stop_spark_session(spark, cfg)
 
 
 if __name__ == "__main__":

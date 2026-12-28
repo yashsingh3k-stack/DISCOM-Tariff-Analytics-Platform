@@ -9,7 +9,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from src.utils.spark_session import get_spark_session, load_config
+from src.utils.spark_session import get_spark_session, load_config, stop_spark_session
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = REPO_ROOT / "dashboards" / "discom_kpi_dashboard.html"
@@ -257,7 +257,7 @@ def _read_gold_tables(cfg: dict) -> dict[str, pd.DataFrame]:
     try:
         return {name: read_fn(name).toPandas() for name in table_names}
     finally:
-        spark.stop()
+        stop_spark_session(spark, cfg)
 
 
 def build_html_report(tables: dict[str, pd.DataFrame], output_path: Path, fy: str = "FY24") -> Path:

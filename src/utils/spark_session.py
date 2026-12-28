@@ -33,3 +33,9 @@ def get_spark_session(app_name: str = "DISCOM-Tariff-Analytics") -> SparkSession
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .getOrCreate()
     )
+
+
+def stop_spark_session(spark: SparkSession, cfg: dict):
+    if cfg.get("environment") == "local_wsl":
+        spark.stop()
+
