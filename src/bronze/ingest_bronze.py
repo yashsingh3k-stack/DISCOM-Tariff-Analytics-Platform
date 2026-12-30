@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 import pandas as pd
-from src.utils.spark_session import get_spark_session, load_config
+from src.utils.spark_session import get_spark_session, load_config, stop_spark_session
 
 
 def resolve_source_path(raw_dir: str, expected_name: str) -> Path:
@@ -44,11 +44,14 @@ def main():
     raw_dir = cfg[env]["raw_data_dir"]
     target_db = cfg[env]["database"] if env == "local_wsl" else f"{cfg[env]['catalog']}.{cfg[env]['schema']}"
     spark = get_spark_session("DISCOM-Bronze-Ingestion")
-    spark.sql(f"CREATE DATABASE IF NOT EXISTS {target_db}")
-    all_tables = cfg["tables"]["dimensions"] + cfg["tables"]["facts"]
-    selected = [t for t in all_tables if not args.tables or t["name"] in args.tables]
-    for tbl in selected:
-        ingest_table(spark, raw_dir, target_db, tbl["name"], tbl["source_file"])
+    try:
+        spark.sql(f"CREATE DATABASE IF NOT EXISTS {target_db}")
+        all_tables = cfg["tables"]["dimensions"] + cfg["tables"]["facts"]
+        selected = [t for t in all_tables if not args.tables or t["name"] in args.tables]
+        for tbl in selected:
+            ingest_table(spark, raw_dir, target_db, tbl["name"], tbl["source_file"])
+    finally:
+        stop_spark_session(spark, cfg)
 
 
 if __name__ == "__main__":

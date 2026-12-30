@@ -47,10 +47,27 @@ Raw CSV Files (13 Datasets | 9,734 Rows | FY17-FY24)
 
 ## 4. Pipeline Commands & Testing
 ```bash
+# Generate Medallion Delta tables
 python3 -u -m src.bronze.ingest_bronze
 python3 -u -m src.silver.build_silver
 python3 -u -m src.gold.build_gold
+
+# Build interactive dashboard (CDN default, --offline for bundled Plotly.js)
+python3 -u -m dashboards.plotly_kpi_dashboard
+python3 -u -m dashboards.plotly_kpi_dashboard --offline --output dashboards/discom_kpi_dashboard_offline.html
+
+# Run all tests
 pytest -v
+
+# BI Export (optional serving tables for external BI tools)
+python3 -u -m src.exports.export_bi_tables
+
+# ML Pipeline (Linear Regression + Logistic Regression)
+python3 -u -m src.ml.train_models
+
+# Build RAG index for local Q&A
+python3 -u -m src.rag.build_index
+python3 -u -m src.rag.assistant "What is the national RE capacity share in FY24?"
 ```
 - **Local WSL2:** Isolates Spark from host `HADOOP_CONF_DIR`/`HIVE_HOME` (`fs.defaultFS=file:///`, `spark.ui.enabled=false`, pinned `pyspark==3.5.6` + `delta-spark==3.3.3`).
 - **Databricks:** Switch `environment: databricks` in `config/pipeline_config.yaml` to target Unity Catalog (`workspace.discom_project`).
@@ -61,3 +78,7 @@ pytest -v
 - [x] **Gold Layer (6/6):** Reconciled marts, 5,224 rows (`6` Gold tests passing)
 - [x] **Airflow 3.3.2 Orchestration:** `discom_medallion_dag.py` validated (`@weekly`, `.venv` Python 3.11.11, `pytest` gate)
 - [x] **Interactive Dashboards:** `dashboards/plotly_kpi_dashboard.py` -> `dashboards/discom_kpi_dashboard.html` (7 charts across 6 Gold marts)
+- [x] **Databricks Unity Catalog DDL:** `sql/databricks_unity_catalog_setup.sql` and `sql/snowflake_serving_ddl.sql`
+- [x] **Local Grounded RAG:** `src/rag/` module with TF-IDF retrieval, offline by design
+- [x] **ML Pipeline:** `src/ml/train_models.py` with strict leakage prevention, temporal + Group splits
+- [x] **Tests:** 54 tests passing (Silver: 6, Gold: 6, Dashboard: 12, ML: 5, Spark Config: 9, RAG: 15, Cleaning Helpers: 1)

@@ -4,7 +4,7 @@ local_wsl:
   warehouse_dir: spark-warehouse
   database: discom_project
 databricks:
-  raw_data_dir: /Volumes/workspace/discom_project/big_data_project
+  raw_data_dir: /Volumes/workspace/discom_project/raw_data
   catalog: workspace
   schema: discom_project
   host: https://dbc-b45fc733-d693.cloud.databricks.com
