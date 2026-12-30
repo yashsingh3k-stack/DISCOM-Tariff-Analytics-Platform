@@ -260,7 +260,7 @@ def _read_gold_tables(cfg: dict) -> dict[str, pd.DataFrame]:
         stop_spark_session(spark, cfg)
 
 
-def build_html_report(tables: dict[str, pd.DataFrame], output_path: Path, fy: str = "FY24") -> Path:
+def build_html_report(tables: dict[str, pd.DataFrame], output_path: Path, fy: str = "FY24", offline: bool = False) -> Path:
     exec_pdf = tables["executive_summary_fy"].sort_values("financial_year")
     available_fys = exec_pdf["financial_year"].tolist()
     if fy not in available_fys:
@@ -286,10 +286,15 @@ def build_html_report(tables: dict[str, pd.DataFrame], output_path: Path, fy: st
     ]
 
     chart_blocks = []
+    # If offline, we include plotlyjs once at the top of the grid or in the first chart.
+    # Plotly's fig.to_html(include_plotlyjs=True) includes the script.
+    # We'll use "cdn" as default and True if offline.
+    js_mode = True if offline else "cdn"
+
     for idx, (_, fig, full_width) in enumerate(figs):
         frag = fig.to_html(
             full_html=False,
-            include_plotlyjs="cdn" if idx == 0 else False,
+            include_plotlyjs=js_mode if idx == 0 else False,
             config={"responsive": True, "displaylogo": False},
         )
         cls = "card full" if full_width else "card"
@@ -361,11 +366,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build interactive Plotly HTML dashboard from Gold Delta marts.")
     parser.add_argument("--fy", default="FY24", help="Focus financial year for cross-sectional charts (default: FY24).")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT), help="Output HTML file path.")
+    parser.add_argument("--offline", action="store_true", help="Include full Plotly.js inline instead of CDN (larger file size).")
     args = parser.parse_args()
 
     cfg = load_config()
     tables = _read_gold_tables(cfg)
-    out = build_html_report(tables, Path(args.output), fy=args.fy)
+    out = build_html_report(tables, Path(args.output), fy=args.fy, offline=args.offline)
     print(f"[DASHBOARD] Generated {out} ({out.stat().st_size:,} bytes)")
 
 
