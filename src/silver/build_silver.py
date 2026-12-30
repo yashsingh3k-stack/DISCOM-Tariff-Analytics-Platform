@@ -1,6 +1,6 @@
 from pathlib import Path
 from pyspark.sql import Window, functions as F
-from src.utils.spark_session import get_spark_session, load_config
+from src.utils.spark_session import get_spark_session, load_config, stop_spark_session
 
 
 def _paths(cfg):
@@ -192,7 +192,7 @@ def main():
 
     total = sum(write_silver(cfg, df, name) for name, df, _ in outputs)
     print(f"[SILVER] ALL 13 TABLES COMPLETE | TOTAL ROWS: {total} | PK/FK CHECKS PASSED")
-    spark.stop()
+    stop_spark_session(spark, cfg)
 
 
 if __name__ == "__main__":

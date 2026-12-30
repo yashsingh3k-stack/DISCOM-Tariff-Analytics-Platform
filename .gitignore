@@ -5,6 +5,10 @@ spark-warehouse/
 metastore_db/
 derby.log
 
+# Generated outputs & large artifacts
+outputs/
+dashboards/discom_kpi_dashboard.html
+
 # Python & testing caches
 .venv/
 __pycache__/
